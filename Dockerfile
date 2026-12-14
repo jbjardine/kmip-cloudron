@@ -10,7 +10,7 @@ RUN CGO_ENABLED=0 go build -trimpath -o /out/kmip-cloudron ./cmd/kmip-cloudron \
     && cp /go/pkg/mod/github.com/ovh/kmip-go@v0.10.0/LICENSE /out/licenses/kmip-go/LICENSE \
     && cp -R /go/pkg/mod/github.com/ovh/kmip-go@v0.10.0/LICENSES /out/licenses/kmip-go/LICENSES
 
-FROM cloudron/base:6.0.1@sha256:7b1e729960c3ca312d26e886917ba89483241bba0219ff292858e10d9d5768ee
+FROM cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b
 WORKDIR /app/code
 COPY --from=build /out/kmip-cloudron /app/code/kmip-cloudron
 COPY --from=build /out/licenses/kmip-go /app/code/licenses/kmip-go
