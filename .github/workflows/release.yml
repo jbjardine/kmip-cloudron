@@ -34,6 +34,7 @@ jobs:
           go-version-file: go.mod
       - name: Test the UI, registry, vault and protocol
         run: |
+          python3 -B .github/test_maintain.py
           node internal/webui/test/live.test.cjs
           go vet ./...
           go test -race -count=1 ./...
@@ -75,6 +76,8 @@ jobs:
     if: needs.verify.outputs.digest != ''
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
     runs-on: ubuntu-24.04
     env:
       DIGEST: ${{ needs.verify.outputs.digest }}
@@ -93,6 +96,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add CloudronVersions.json
           git commit -m "Publish Cloudron catalog $VERSION"
+          bash .github/catalog-pr.sh "$VERSION" release.yml
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
             gh release create "v$VERSION" CloudronVersions.json icon.png --target "$GITHUB_SHA" \
               --title "KMIP Server for Cloudron $VERSION · Community beta" --prerelease \
@@ -104,4 +108,3 @@ jobs:
 
           Image: $IMAGE@$DIGEST"
           fi
-          git push origin HEAD:main

@@ -134,7 +134,7 @@ swap settings. Review those settings before use with real keys.
 
 The Dockerfile pins the official OpenBao 2.7.3 image by OCI index digest and
 copies its `bao` binary and MPL 2.0 licence into the runtime image. The Go
-builder is pinned to 1.26.12 and its OCI index digest. The runtime base is
+builder is pinned to 1.27.5 and its OCI index digest. The runtime base is
 Cloudron `base:6.0.2`, pinned by digest. `go mod verify` checks the downloaded
 Go dependencies; the `kmip-go` licence and notices are included in the image.
 Keep the image and language versions updated after checking release notes and
