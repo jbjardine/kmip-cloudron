@@ -124,6 +124,68 @@
       "publishState": "published",
       "ts": "Mon, 14 Dec 2026 13:26:40 GMT",
       "creationDate": "Mon, 14 Dec 2026 13:26:40 GMT"
+    },
+    "0.4.2": {
+      "manifest": {
+        "id": "io.github.jbjardine.kmip-cloudron",
+        "title": "KMIP Server for Cloudron",
+        "description": "Self-host a KMIP key server with OpenBao. Connect a Synology NAS with a guided setup, manage certificates and receive email alerts. Community beta. Tested on Synology DS425+ with DSM 7.4.1 for KMIP connectivity and certificate renewal.",
+        "tagline": "Self-hosted KMIP key server for Synology DSM",
+        "version": "0.4.2",
+        "manifestVersion": 2,
+        "minBoxVersion": "10.1.0",
+        "healthCheckPath": "/health",
+        "httpPort": 8080,
+        "configurePath": "/",
+        "website": "https://github.com/jbjardine/kmip-cloudron",
+        "packageUrl": "https://github.com/jbjardine/kmip-cloudron",
+        "packagerName": "jbjardine",
+        "packagerUrl": "https://github.com/jbjardine",
+        "contactEmail": "jbjardine@users.noreply.github.com",
+        "tags": [
+          "security",
+          "storage",
+          "kmip",
+          "synology",
+          "openbao"
+        ],
+        "changelog": "Community beta built with Go 1.27.5. Catalog updates now pass through a checked pull request.",
+        "addons": {
+          "localstorage": {},
+          "sendmail": {
+            "requiresValidCertificate": true
+          },
+          "proxyAuth": {
+            "path": "!regexp:^/health$"
+          },
+          "scim": {}
+        },
+        "persistentDirs": [
+          "/app/code/seal"
+        ],
+        "backupCommand": "/app/code/start.sh cloudron-backup",
+        "restoreCommand": "/app/code/start.sh cloudron-restore",
+        "tcpPorts": {
+          "KMIP_PORT": {
+            "title": "KMIP",
+            "description": "KMIP over mutual TLS. Restrict access to your private network before enabling. This port bypasses Cloudron web SSO.",
+            "defaultValue": 5696,
+            "containerPort": 5696,
+            "enabledByDefault": false
+          }
+        },
+        "postInstallMessage": "Sign in as a Cloudron administrator or app operator. Save both recovery items separately for an embedded vault. Keep an encrypted backup outside the NAS. Restrict KMIP to your private network before enabling the port.",
+        "mediaLinks": [
+          "https://raw.githubusercontent.com/jbjardine/kmip-cloudron/ba994a1c5a82acc5aa3aa4067a8dfe5a2451c9ed/docs/images/overview.jpg",
+          "https://raw.githubusercontent.com/jbjardine/kmip-cloudron/ba994a1c5a82acc5aa3aa4067a8dfe5a2451c9ed/docs/images/certificates.jpg"
+        ],
+        "memoryLimit": 1073741824,
+        "iconUrl": "https://raw.githubusercontent.com/jbjardine/kmip-cloudron/ba994a1c5a82acc5aa3aa4067a8dfe5a2451c9ed/icon.png",
+        "dockerImage": "ghcr.io/jbjardine/kmip-cloudron@sha256:1dc25b8c0a85f01dc6955f61e7e0a419310db4ae52da91562b5e515d5f6a0bf0"
+      },
+      "publishState": "published",
+      "ts": "Mon, 14 Dec 2026 14:04:59 GMT",
+      "creationDate": "Mon, 14 Dec 2026 14:04:59 GMT"
     }
   }
 }
