@@ -1,7 +1,7 @@
 #!/bin/sh
 # No ports published, no real Cloudron, and no data from the host.
 set -eu
-image=${1:-kmip-cloudron:0.4.0}
+image=${1:-kmip-cloudron:0.4.1}
 work=$(mktemp -d)
 container=""
 clone=""
