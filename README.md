@@ -145,7 +145,7 @@ KMIP_TEST_REAL_BAO=1 go test -race -count=1 -timeout 240s ./internal/vault
 For the Linux container checks, use Docker with support for amd64. These tests use synthetic clients and publish no ports.
 
 ```sh
-docker build --platform linux/amd64 -t kmip-cloudron:0.4.0 .
+docker build --platform linux/amd64 -t kmip-cloudron:0.4.1 .
 sh scripts/test-image.sh
 ```
 
