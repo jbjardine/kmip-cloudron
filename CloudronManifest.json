@@ -3,7 +3,7 @@
   "title": "KMIP Server for Cloudron",
   "description": "Self-host a KMIP key server with OpenBao. Connect a Synology NAS with a guided setup, manage certificates and receive email alerts. Community beta. Tested on Synology DS425+ with DSM 7.4.1 for KMIP connectivity and certificate renewal.",
   "tagline": "Self-hosted KMIP key server for Synology DSM",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "manifestVersion": 2,
   "minBoxVersion": "10.1.0",
   "healthCheckPath": "/health",
@@ -21,7 +21,7 @@
     "synology",
     "openbao"
   ],
-  "changelog": "Centers the app icon on light and dark backgrounds and updates the Cloudron base image to 6.0.2.",
+  "changelog": "Community beta built with Go 1.27.5. Catalog updates now pass through a checked pull request.",
   "icon": "file://icon.png",
   "addons": {
     "localstorage": {},
