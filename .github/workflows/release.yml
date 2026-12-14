@@ -26,7 +26,7 @@ jobs:
       digest: ${{ steps.push.outputs.digest }}
       version: ${{ steps.push.outputs.version }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
@@ -80,7 +80,7 @@ jobs:
       DIGEST: ${{ needs.verify.outputs.digest }}
       VERSION: ${{ needs.verify.outputs.version }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Check anonymous access and pin the digest
         run: |
           docker --config "$(mktemp -d)" pull "$IMAGE@$DIGEST"
