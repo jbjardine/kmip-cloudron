@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version-file: go.mod
       - name: Test the UI, registry, vault and protocol
@@ -59,9 +59,15 @@ jobs:
           fi
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:$version"
-          docker push "$IMAGE:$version"
-          digest=$(docker image inspect "$IMAGE:$version" --format '{{index .RepoDigests 0}}' | cut -d@ -f2)
+          for delay in 0 5 15; do
+            sleep "$delay"
+            if docker push --platform linux/amd64 "$IMAGE:$version"; then break; fi
+            if [ "$delay" = 15 ]; then exit 1; fi
+          done
+          digest=$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{json .Manifest}}' | jq -er '.digest')
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          config=$(docker buildx imagetools inspect "$IMAGE@$digest" --raw | jq -er '.config.digest')
+          test "$config" = "$(docker image inspect "$IMAGE:$GITHUB_SHA" --format '{{.Id}}')"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
   catalog:
