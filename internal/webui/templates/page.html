@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{{.Title}} · KMIP Server Demo</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main>
+  <aside>
+    <b class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg>KMIP Server</b>
+    <nav aria-label="Main navigation">
+      <a href="/" {{if eq .Selected "Overview"}}aria-current="page"{{end}}>Overview</a>
+      <a href="/nas" {{if eq .Selected "NAS devices"}}aria-current="page"{{end}}>NAS devices</a>
+      <a href="/certificates" {{if eq .Selected "Certificates"}}aria-current="page"{{end}}>Certificates</a>
+      <a href="/activity" {{if eq .Selected "Activity"}}aria-current="page"{{end}}>Activity</a>
+      <a href="/users" {{if eq .Selected "Users"}}aria-current="page"{{end}}>Users</a>
+      <a href="/settings" {{if eq .Selected "Settings"}}aria-current="page"{{end}}>Settings</a>
+    </nav>
+    <small class="sidebar-account">Administrator<br>Cloudron SSO · Sample</small>
+  </aside>
+  <section>
+    <header>
+      <div><h1>{{.Title}}</h1><p>{{.Description}}</p></div>
+      {{if .Overview}}<div><strong>● &nbsp;OpenBao unlocked</strong><p>Embedded · Auto unseal</p></div>{{end}}
+    </header>
+    {{if .Overview}}
+    <div class="summary" aria-label="Sample summary">
+      <div><small>Registered NAS</small><b>3</b></div>
+      <div><small>Key requests today</small><b>8</b></div>
+      <div><small>Expiring in 30 days</small><b>1</b></div>
+    </div>
+    <article>
+      <figure class="renewal">
+        <em>◷ &nbsp; Certificate renewal</em>
+        <h3>Studio NAS expires in 7 days</h3>
+        <p>Renew the client certificate before December 21.</p>
+        <div class="pair"><b>Current certificate</b><em>Still valid</em></div>
+      </figure>
+      <figure>
+        <h2>NAS devices</h2><p>Last successful KMIP exchange</p>
+        <div class="pair"><b>Studio NAS</b><small>Today, 09:42</small></div>
+        <div class="pair"><b>Office NAS</b><small>Today, 08:15</small></div>
+        <div class="pair"><b>Archive NAS</b><small>Yesterday, 21:30</small></div>
+      </figure>
+    </article>
+    <h2>Recent activity</h2>
+    <table><thead><tr><th>Time</th><th>Device</th><th>Event</th><th>Result</th></tr></thead>
+      <tbody><tr><td>09:42</td><td>Studio NAS</td><td>Key request</td><td><strong>Granted</strong></td></tr>
+      <tr><td>09:41</td><td>Studio NAS</td><td>Certificate check</td><td><em>7 days left</em></td></tr>
+      <tr><td>08:15</td><td>Office NAS</td><td>Key request</td><td><strong>Granted</strong></td></tr></tbody>
+    </table>
+    {{else}}
+    <div class="table-wrap"><table><thead><tr>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+      <tbody>{{range .Rows}}<tr>{{range .}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody>
+    </table></div>
+    {{end}}
+    <footer><span>DSM volume status unconfirmed</span><span>Demo · Sample data</span></footer>
+  </section>
+</main>
+</body>
+</html>

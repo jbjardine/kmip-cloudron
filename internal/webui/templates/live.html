@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>KMIP Server for Cloudron</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/live.css">
+  <link rel="stylesheet" href="/static/onboarding.css">
+  <script src="/keygen.js" defer></script>
+  <script src="/static/live.js" defer></script>
+</head>
+<body>
+<main>
+  <aside>
+    <b class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>KMIP Server</b>
+    <nav aria-label="Main navigation">
+      <a href="#overview" data-page="overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</a>
+      <a href="#nas" data-page="nas"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v7H3z M3 14h18v7H3z M6 6.5h2 M6 17.5h2"/></svg>NAS devices</a>
+      <a href="#certificates" data-page="certificates"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 17H4V3h16v14h-2 M8 7h8 M9 17l-1 5 4-2 4 2-1-5 M16 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Certificates</a>
+      <a href="#activity" data-page="activity"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></svg>Activity</a>
+      <a href="#users" data-page="users"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-2a6 5 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4a4 4 0 0 1 0 7 M18 15q4 1 4 6"/></svg>Users</a>
+      <a href="#settings" data-page="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings</a>
+    </nav>
+    <small class="sidebar-account" id="account">Cloudron SSO</small>
+  </aside>
+  <section class="workspace">
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <div id="view" aria-live="polite"><header><div><h1>Loading</h1><p>Connecting to the service…</p></div></header></div>
+    <footer><span id="footer-status">Waiting for service</span><span>KMIP Server · 0.4.0</span></footer>
+  </section>
+</main>
+</body>
+</html>

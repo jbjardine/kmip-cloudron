@@ -1,0 +1,11 @@
+/bin/
+/.go-build/
+/preview
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.rkey
+*.test
+.DS_Store

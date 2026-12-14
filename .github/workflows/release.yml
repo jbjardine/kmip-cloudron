@@ -1,0 +1,101 @@
+name: Build and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: [CloudronVersions.json, '**.md', 'docs/images/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kmip-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/jbjardine/kmip-cloudron
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+      version: ${{ steps.push.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+      - name: Test the UI, registry, vault and protocol
+        run: |
+          node internal/webui/test/live.test.cjs
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Build and test the same Linux image
+        run: |
+          docker build --platform linux/amd64 --provenance=false --sbom=false \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" \
+            -t "$IMAGE:$GITHUB_SHA" .
+          sh scripts/test-image.sh "$IMAGE:$GITHUB_SHA"
+      - name: Publish new manifest versions
+        id: push
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'jbjardine/kmip-cloudron'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -er .version CloudronManifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if jq -e --arg v "$version" '.versions[$v]' CloudronVersions.json >/dev/null; then
+            echo "Version already in the catalog"
+            exit 0
+          fi
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:$version"
+          docker push "$IMAGE:$version"
+          digest=$(docker image inspect "$IMAGE:$version" --format '{{index .RepoDigests 0}}' | cut -d@ -f2)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+  catalog:
+    needs: verify
+    if: needs.verify.outputs.digest != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    env:
+      DIGEST: ${{ needs.verify.outputs.digest }}
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Check anonymous access and pin the digest
+        run: |
+          docker --config "$(mktemp -d)" pull "$IMAGE@$DIGEST"
+          node scripts/catalog.mjs
+      - name: Publish the beta release and catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CloudronVersions.json
+          git commit -m "Publish Cloudron catalog $VERSION"
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" CloudronVersions.json icon.png --target "$GITHUB_SHA" \
+              --title "KMIP Server for Cloudron $VERSION · Community beta" --prerelease \
+              --notes "$(jq -r .changelog CloudronManifest.json)
+
+          Tested on Synology DS425+ with DSM 7.4.1 for KMIP connectivity and certificate renewal.
+
+          [Cloudron catalog](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/CloudronVersions.json)
+
+          Image: $IMAGE@$DIGEST"
+          fi
+          git push origin HEAD:main

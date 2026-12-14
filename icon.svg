@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="KMIP Server">
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="#e9bb78"/>
+  <path d="M75 112V86a53 53 0 0 1 106 0v26" fill="none" stroke="#201d1b" stroke-width="15" stroke-linecap="round"/>
+  <rect x="59" y="110" width="138" height="104" rx="24" fill="none" stroke="#201d1b" stroke-width="15"/>
+  <circle cx="128" cy="150" r="10" fill="#201d1b"/>
+  <path d="M128 159v21" fill="none" stroke="#201d1b" stroke-width="12" stroke-linecap="round"/>
+</svg>

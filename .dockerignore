@@ -1,0 +1,12 @@
+.git
+.go-build
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.rkey
+*.test
+bin
+coverage*

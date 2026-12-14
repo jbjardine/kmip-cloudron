@@ -1,0 +1,23 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const { DIGEST, VERSION, GITHUB_SHA, IMAGE } = process.env;
+assert.match(DIGEST, /^sha256:[a-f0-9]{64}$/);
+assert.match(GITHUB_SHA, /^[a-f0-9]{40}$/);
+assert.equal(IMAGE, 'ghcr.io/jbjardine/kmip-cloudron');
+const file = 'CloudronVersions.json';
+const catalog = JSON.parse(readFileSync(file, 'utf8'));
+const manifest = JSON.parse(readFileSync('CloudronManifest.json', 'utf8'));
+assert.equal(manifest.id, 'io.github.jbjardine.kmip-cloudron');
+assert.equal(manifest.version, VERSION);
+assert.match(VERSION, /^\d+\.\d+\.\d+$/);
+assert.equal(manifest.tcpPorts.KMIP_PORT.enabledByDefault, false);
+assert.equal(Object.hasOwn(catalog.versions, VERSION), false);
+const raw = 'https://raw.githubusercontent.com/jbjardine/kmip-cloudron/' + GITHUB_SHA + '/';
+delete manifest.icon;
+manifest.iconUrl = raw + 'icon.png';
+manifest.mediaLinks = manifest.mediaLinks.map(url => url.replace('/main/', '/' + GITHUB_SHA + '/'));
+manifest.dockerImage = IMAGE + '@' + DIGEST;
+const ts = new Date().toUTCString();
+catalog.versions[VERSION] = { manifest, publishState: 'published', ts, creationDate: ts };
+writeFileSync(file, JSON.stringify(catalog, null, 2) + '\n');
