@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"sync"
@@ -26,6 +27,7 @@ type event struct {
 	Result string `json:"result"`
 }
 type record struct {
+	Access              ipPolicy
 	ManualServerRenewal bool
 	Alerts              alertSettings
 	MissingKey          bool
@@ -35,6 +37,8 @@ type record struct {
 }
 
 type accounts struct {
+	connections map[*trackedConn]netip.Addr
+	lastPeer    *peerCheck
 	sync.Mutex
 	file string
 	record
@@ -55,7 +59,7 @@ func openAccounts(dir string, fresh bool) (*accounts, error) {
 	if err != nil {
 		return nil, err
 	}
-	if json.Unmarshal(data, &a.record) != nil || a.Users == nil {
+	if json.Unmarshal(data, &a.record) != nil || a.Users == nil || !a.Access.valid() {
 		return nil, errors.New("invalid account state")
 	}
 	if a.Recovery != "" {

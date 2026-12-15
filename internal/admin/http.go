@@ -107,6 +107,8 @@ func (app *App) state(u user, p Principal) object {
 		out["serverCertificate"] = object{"automatic": !a.ManualServerRenewal, "expires": server, "authorityExpires": ca, "renewAt": server.Add(-pki.RenewalWindow), "canExtend": ca.After(server)}
 		out["warnings"] = app.warnings(time.Now(), state, a.MissingKey)
 		if u.Role == "admin" {
+			out["ipAccess"] = a.Access
+			out["lastPeer"] = a.lastPeer
 			cfg := a.Alerts
 			if cfg.Host != app.host {
 				cfg = alertSettings{}
@@ -145,7 +147,7 @@ func (app *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	action := strings.TrimPrefix(r.URL.Path, "/api/")
-	var body struct{ ID, Role, Name, CSR, Code, Mode, URL, Mount, Token, Key, Bundle, Email string }
+	var body struct{ ID, Role, Name, CSR, Code, Mode, URL, Mount, Token, Key, Bundle, Email, Addresses string }
 	if action == "state" {
 		if r.Method != "GET" {
 			fail(w, 405, "GET required")
@@ -191,6 +193,22 @@ func (app *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	out := object{"ok": true}
 	switch action {
+	case "ipAccess":
+		policy, err := parsePolicy(body.Mode, body.Addresses)
+		if err != nil {
+			fail(w, 400, err.Error())
+			return
+		}
+		next := a.copy()
+		next.Access = policy
+		next.log(u.Name, "ipAccess", "success")
+		if a.save(next) != nil {
+			fail(w, 503, "Unable to save the IP filter.")
+			return
+		}
+		a.disconnectDenied()
+		reply(w, 200, out)
+		return
 	case "serverRenewal":
 		if body.Mode != "auto" && body.Mode != "manual" {
 			fail(w, 400, "Choose automatic or manual renewal.")

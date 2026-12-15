@@ -171,7 +171,9 @@ func run() error {
 			return err
 		}
 		defer l.Close()
-		go func() { done <- protocol.ServeAuthorized(l, reg.TLSConfig(), activeStore{v, app}, reg.Resolve) }()
+		go func() {
+			done <- protocol.ServeAuthorized(app.KMIPListener(l), reg.TLSConfig(), activeStore{v, app}, reg.Resolve)
+		}()
 	}
 	go func() { done <- srv.ListenAndServe() }()
 	select {

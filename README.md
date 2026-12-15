@@ -82,9 +82,12 @@ In DSM, open **Control Panel → Security → Certificate → Add**. Import a ne
 | Certificate authority in the KMIP tab | The same `kmip-ca.pem` |
 
 1. Under **Certificate → Settings**, assign the new certificate to **KMIP** only.
-2. Restrict network access to the NAS before enabling the KMIP port in Cloudron. The default is TCP 5696.
-3. Under **Security → KMIP**, configure the remote key client using the host and port shown by the app. The hostname must match the server certificate. Check the server identity before selecting **Trust**.
-4. Select **Test Connection** in DSM, then **Check NAS connection** in the app. You should see a recent request for that NAS.
+2. In **Settings → KMIP access**, enter the NAS IP address and select **Enable IP filter**. Use one IPv4 or IPv6 address per line. Saving closes connections outside the list. The dashboard stays accessible. The filter is off by default on new and upgraded installations. Client certificates remain mandatory.
+3. Restrict network access to the NAS before enabling the KMIP port in Cloudron. The default is TCP 5696.
+4. Under **Security → KMIP**, configure the remote key client using the host and port shown by the app. The hostname must match the server certificate. Check the server identity before selecting **Trust**.
+5. Select **Test Connection** in DSM, then **Check NAS connection** in the app. You should see a recent request for that NAS.
+
+If the connection fails, refresh **Settings** and check the last address seen by the KMIP listener. The IP check happens before certificate verification. If you see a shared gateway address, restrict access upstream where the network can still distinguish devices. Keep the firewall in place even with the filter enabled.
 
 **Stop here for a connection test.** Leave the Encryption Key Vault in Storage Manager unchanged. A successful connection confirms that DSM can talk to the server.
 
@@ -145,7 +148,7 @@ KMIP_TEST_REAL_BAO=1 go test -race -count=1 -timeout 240s ./internal/vault
 For the Linux container checks, use Docker with support for amd64. These tests use synthetic clients and publish no ports.
 
 ```sh
-docker build --platform linux/amd64 -t kmip-cloudron:0.4.2 .
+docker build --platform linux/amd64 -t kmip-cloudron:0.4.3 .
 sh scripts/test-image.sh
 ```
 

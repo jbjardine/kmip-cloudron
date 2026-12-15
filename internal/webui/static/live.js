@@ -119,7 +119,7 @@
       bootstrap:'First administrator assigned', setup:'Vault configured', acknowledge:'Recovery file saved',
       recover:'Administration recovered', pending:'Recovery file retrieved', restore:'Vault restored',
       issue:'Certificate issued', revoke:'NAS access revoked', confirm:'Certificate renewed', unseal:'Vault unlocked',
-      alerts:'Email alerts updated', testAlerts:'Test email requested', ackMissing:'Missing key alert acknowledged',
+      ipAccess:'KMIP IP filter updated', alerts:'Email alerts updated', testAlerts:'Test email requested', ackMissing:'Missing key alert acknowledged',
       renewServer:'Server certificate renewal', serverRenewal:'Renewal preference updated'
     }));
     return items.map(e => {
@@ -396,6 +396,43 @@
     }
   }
 
+  function renderIPAccess() {
+    const cfg = state.ipAccess;
+    const saved = (cfg.addresses || []).join('\n');
+    const card = panel('KMIP access', 'Limit KMIP connections to your NAS devices. The dashboard stays accessible.');
+    card.appendChild(status(cfg.restricted ? 'Only listed addresses can connect' : 'IP filter off · Client certificates required', cfg.restricted ? 'good' : ''));
+    const peer = state.lastPeer;
+    if (peer) {
+      const result = peer.allowed ? 'Passed the IP filter' : 'Blocked by the IP filter';
+      card.appendChild(node('p', 'Last connection attempt · ' + peer.ip + ' · ' + result + ' · ' + dateText(peer.time), 'hint'));
+    }
+    const form = node('form');
+    const field = inputField('Allowed IP addresses', {multiline:true, value:saved, required:true,
+      hint:'One IPv4 or IPv6 address per line. Allowing a shared gateway lets every device behind it reach KMIP.'});
+    field.input.placeholder = '192.0.2.10';
+    field.input.spellcheck = false;
+    const save = node('button', cfg.restricted ? 'Save addresses' : 'Enable IP filter', 'primary');
+    save.type = 'submit';
+    const update = () => {
+      const value = field.input.value.trim();
+      save.disabled = !value || value === saved;
+    };
+    field.input.addEventListener('input', update);
+    update();
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!save.disabled) return submit('ipAccess', {mode:'restrict', addresses:field.input.value.trim()});
+    });
+    const controls = actions(save);
+    controls.className = 'actions form-actions';
+    if (cfg.restricted) controls.appendChild(button('Turn off IP filter', () => {
+      if (window.confirm('Allow KMIP connections from any reachable address? A valid client certificate is still required.')) return submit('ipAccess', {mode:'off'});
+    }));
+    append(form, field.wrapper, node('p', 'Saving immediately disconnects devices outside the list.', 'hint'), controls);
+    card.appendChild(form);
+    view.appendChild(card);
+  }
+
   function renderAlerts() {
     const cfg = state.alerts;
     const card = panel('Email alerts', 'Get reminders 30 days, 7 days and 24 hours before certificates expire, and again at expiry. You’ll also hear about vault problems and missing keys.');
@@ -434,7 +471,7 @@
 
   function renderSettings() {
     const vault = state.vault || {};
-    view.appendChild(header('Settings', 'Vault access, alerts and recovery.'));
+    view.appendChild(header('Settings', 'Vault, KMIP access, alerts and recovery.'));
     const card = panel('Vault', modeLabel(vault.mode));
     card.appendChild(status(vaultLabel(vault.state), vaultKind(vault.state)));
     card.appendChild(node('p', state.port ? `KMIP listener · TCP ${state.port}` : 'KMIP listener disabled in Cloudron. A NAS cannot connect yet.', 'listener'));
@@ -450,6 +487,7 @@
       }), true));
       view.appendChild(recoveryFile);
     }
+    if (isAdmin() && state.ipAccess) renderIPAccess();
     if (isAdmin() && state.alerts) {
       if (state.alerts.missing) {
         const missing = panel('A requested key was not found', 'Check the failed read in Activity. Acknowledging dismisses the alert and does not restore a key.');
