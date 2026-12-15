@@ -73,6 +73,10 @@ async function harness(initial, issueStatus = 200, options = {}) {
     assert.equal(opts.headers['X-KMIP-Request'], '1');
     const body = JSON.parse(opts.body);
     calls.push({url, body});
+    if (url === '/api/ipAccess') {
+      fixture.ipAccess = {restricted:body.mode==='restrict', addresses:body.addresses?.split('\n') || []};
+      return {ok:true,status:200,json:async()=>({ok:true})};
+    }
     if (url === '/api/serverRenewal') {
       fixture.serverCertificate.automatic = body.mode === 'auto';
       return {ok:true,status:200,json:async()=>({ok:true})};
@@ -154,6 +158,17 @@ async function openAddNAS(h) {
 }
 
 async function run() {
+  const access = await harness({...base(),ipAccess:{restricted:false,addresses:null}});
+  access.location.hash='settings'; await tick();
+  const ips = field(access.roots.view,'Allowed IP addresses');
+  assert.equal(find(access.roots.view,'button','Enable IP filter').disabled,true);
+  ips.value='192.0.2.7\n2001:db8::1'; await ips.emit('input');
+  await ips.parentElement.parentElement.emit('submit');
+  assert.deepEqual(access.calls[0],{url:'/api/ipAccess',body:{mode:'restrict',addresses:ips.value}});
+  assert.equal(field(access.roots.view,'Allowed IP addresses').value, ips.value);
+  await find(access.roots.view,'button','Turn off IP filter').click();
+  assert.equal(access.calls.length,1);
+
   // Enrollment sends a CSR but never the browser-generated private key.
   const reminders = await harness({...base(), alerts:{email:'',available:true}});
   reminders.location.hash = 'settings'; await tick();
